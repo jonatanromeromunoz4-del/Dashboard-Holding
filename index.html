@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Holding — Panel Estratégico</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <i class="ti ti-building-skyscraper" aria-hidden="true"></i>
+      <span>Holding</span>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-tab="dashboard">
+        <i class="ti ti-layout-dashboard" aria-hidden="true"></i>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-tab="tree">
+        <i class="ti ti-sitemap" aria-hidden="true"></i>
+        <span>Estructura</span>
+      </button>
+      <button class="nav-item" data-tab="estrategia">
+        <i class="ti ti-target" aria-hidden="true"></i>
+        <span>Estrategias</span>
+      </button>
+      <button class="nav-item" data-tab="configuracion">
+        <i class="ti ti-settings" aria-hidden="true"></i>
+        <span>Configuración</span>
+      </button>
+    </nav>
+    <div class="sidebar-actions">
+      <p class="sidebar-actions-label">Crear nuevo</p>
+      <button class="action-btn" id="btn-new-estrategia">
+        <i class="ti ti-target" aria-hidden="true"></i>
+        <span>Estrategia</span>
+        <i class="ti ti-plus action-plus" aria-hidden="true"></i>
+      </button>
+      <button class="action-btn" id="btn-new-proyecto">
+        <i class="ti ti-clipboard-list" aria-hidden="true"></i>
+        <span>Proyecto</span>
+        <i class="ti ti-plus action-plus" aria-hidden="true"></i>
+      </button>
+      <button class="action-btn" id="btn-new-tarea">
+        <i class="ti ti-checkbox" aria-hidden="true"></i>
+        <span>Tarea</span>
+        <i class="ti ti-plus action-plus" aria-hidden="true"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- PAGE: DASHBOARD -->
+    <div id="tab-dashboard" class="page active">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Dashboard</h2>
+          <p class="page-subtitle">Resumen ejecutivo del holding</p>
+        </div>
+        <div class="page-header-right">
+          <select id="filter-empresa-dash" class="select-sm">
+            <option value="">Todas las empresas</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- KPI CARDS -->
+      <div class="kpi-grid" id="kpi-grid"></div>
+
+      <!-- CHARTS + TABLES ROW -->
+      <div class="dashboard-grid">
+
+        <!-- Estrategia summary table -->
+        <div class="dash-card span-2">
+          <div class="dash-card-header">
+            <i class="ti ti-target" aria-hidden="true"></i>
+            <span>Estrategia</span>
+          </div>
+          <div id="dash-estrategia-table"></div>
+        </div>
+
+        <!-- Proyectos donut -->
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <i class="ti ti-chart-donut" aria-hidden="true"></i>
+            <span>Proyectos por estado</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-proyectos"></canvas>
+          </div>
+          <div class="chart-legend" id="legend-proyectos"></div>
+        </div>
+
+        <!-- Tareas donut -->
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <i class="ti ti-chart-donut" aria-hidden="true"></i>
+            <span>Tareas por estado</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-tareas"></canvas>
+          </div>
+          <div class="chart-legend" id="legend-tareas"></div>
+        </div>
+
+        <!-- Proyectos summary table -->
+        <div class="dash-card span-2">
+          <div class="dash-card-header">
+            <i class="ti ti-clipboard-list" aria-hidden="true"></i>
+            <span>Proyectos</span>
+          </div>
+          <div id="dash-proyectos-table"></div>
+        </div>
+
+        <!-- Tareas summary table -->
+        <div class="dash-card span-2">
+          <div class="dash-card-header">
+            <i class="ti ti-checkbox" aria-hidden="true"></i>
+            <span>Tareas</span>
+          </div>
+          <div id="dash-tareas-table"></div>
+        </div>
+
+        <!-- Proyectos por empresa bar -->
+        <div class="dash-card span-2">
+          <div class="dash-card-header">
+            <i class="ti ti-chart-bar" aria-hidden="true"></i>
+            <span>Proyectos por empresa</span>
+          </div>
+          <div class="chart-wrap-bar">
+            <canvas id="chart-empresas"></canvas>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PAGE: ESTRUCTURA (TREE) -->
+    <div id="tab-tree" class="page">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Estructura</h2>
+          <p class="page-subtitle">Vista jerárquica Estrategia → Proyecto → Tarea</p>
+        </div>
+        <div class="page-header-right" style="gap:8px">
+          <select id="filter-empresa" class="select-sm">
+            <option value="">Todas las empresas</option>
+          </select>
+          <select id="filter-estado" class="select-sm">
+            <option value="">Todos los estados</option>
+            <option>En Curso</option>
+            <option>En Pausa</option>
+            <option>Planificación</option>
+            <option>Cerrado</option>
+            <option>Descartado</option>
+          </select>
+          <button class="btn-sm" id="btn-expand-all"><i class="ti ti-arrows-maximize" aria-hidden="true"></i> Expandir</button>
+          <button class="btn-sm" id="btn-collapse-all"><i class="ti ti-arrows-minimize" aria-hidden="true"></i> Colapsar</button>
+        </div>
+      </div>
+      <div class="tree" id="tree-root"><div class="empty-state">Cargando…</div></div>
+    </div>
+
+    <!-- PAGE: ESTRATEGIA -->
+    <div id="tab-estrategia" class="page">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Estrategias</h2>
+          <p class="page-subtitle">Líneas estratégicas de la holding</p>
+        </div>
+        <button class="btn-primary-sm" id="btn-add-strat">
+          <i class="ti ti-plus" aria-hidden="true"></i> Nueva estrategia
+        </button>
+      </div>
+      <div id="estrategia-list"></div>
+    </div>
+
+    <!-- PAGE: CONFIGURACIÓN -->
+    <div id="tab-configuracion" class="page">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Configuración</h2>
+          <p class="page-subtitle">Gestiona empresas, personas y datos</p>
+        </div>
+      </div>
+      <div class="config-grid">
+        <div class="config-card">
+          <h3><i class="ti ti-building" aria-hidden="true"></i> Empresas</h3>
+          <div class="chip-list" id="empresas-chips"></div>
+          <div class="add-inline">
+            <input type="text" id="new-empresa" placeholder="Nueva empresa…">
+            <button class="btn-sm" id="btn-add-empresa"><i class="ti ti-plus" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div class="config-card">
+          <h3><i class="ti ti-users" aria-hidden="true"></i> Personas / responsables</h3>
+          <div class="chip-list" id="personas-chips"></div>
+          <div class="add-inline">
+            <input type="text" id="new-persona" placeholder="Nueva persona…">
+            <button class="btn-sm" id="btn-add-persona"><i class="ti ti-plus" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div class="config-card span-2">
+          <h3><i class="ti ti-database" aria-hidden="true"></i> Datos</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
+            <button class="btn-sm" id="btn-export"><i class="ti ti-download" aria-hidden="true"></i> Exportar JSON</button>
+            <label class="btn-sm" style="cursor:pointer">
+              <i class="ti ti-upload" aria-hidden="true"></i> Importar JSON
+              <input type="file" id="btn-import" accept=".json" style="display:none">
+            </label>
+            <button class="btn-sm btn-danger-sm" id="btn-reset"><i class="ti ti-refresh" aria-hidden="true"></i> Restaurar demo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL -->
+<div id="modal-bg" class="modal-bg" style="display:none" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">Formulario</h2>
+      <button class="modal-close" id="modal-close" aria-label="Cerrar"><i class="ti ti-x"></i></button>
+    </div>
+    <div id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn-ghost" id="modal-cancel">Cancelar</button>
+      <button class="btn-primary-sm" id="modal-save"><i class="ti ti-check" aria-hidden="true"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
